@@ -27,7 +27,11 @@ The brush layer is saved with each city. The mod reads earlier brush data versio
 
 雪层只改变外观。天气、地形高度、路况和除雪服务仍由游戏模拟。屋顶按物件位置和材质显示，个别资产可能覆盖不全。关闭地皮覆盖后，边缘可能略有偏移。
 
-雪层随城市保存，兼容 v1 至 v3 笔刷数据。升级或停用前建议另存副本。要保留涂雪结果，请勿在停用模组后覆盖唯一存档。</LongDescription>
+雪层随城市保存，兼容 v1 至 v3 笔刷数据。升级或停用前建议另存副本。要保留涂雪结果，请勿在停用模组后覆盖唯一存档。
+
+**AI disclosure / AI 使用说明**
+
+AI assisted with code review, implementation, testing, the toolbar icon, translations and release text. The mod author supplied the cover image. No generative service is used at runtime.</LongDescription>
   <Thumbnail Value="Properties/Thumbnail.jpg" />
   <ModVersion Value="1.1.0" />
   <GameVersion Value="1.7.*" />

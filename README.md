@@ -8,13 +8,13 @@ Paint snow in any season in Cities: Skylines II. Cover a hillside, leave a green
 
 **1.1.0 · Cities: Skylines II 1.7.x · Tested on Windows 1.7.0f1**
 
-[下载安装包 / Download ZIP](https://github.com/zilianli/SnowBrush/releases/download/v1.1.0/SnowBrush-1.1.0-Content.zip) · [English guide](#english) · [反馈 / Issues](https://github.com/zilianli/SnowBrush/issues)
+[Paradox Mods 订阅 / Subscribe](https://mods.paradoxplaza.com/mods/174342/Windows) · [手动安装 / Download ZIP](https://github.com/zilianli/SnowBrush/releases/download/v1.1.0/SnowBrush-1.1.0-Content.zip) · [English guide](#english) · [反馈 / Issues](https://github.com/zilianli/SnowBrush/issues)
 
 <br clear="right" />
 
 ## 安装
 
-手动安装时先退出游戏，下载上方的 `Content.zip`，将压缩包中的文件解压到以下文件夹。主文件应为 `SnowBrush\SnowBrush.dll`，请保留 `Icons` 子目录。
+可在 [Paradox Mods](https://mods.paradoxplaza.com/mods/174342/Windows) 订阅并加入启用的播放集。手动安装时先退出游戏，下载上方的 `Content.zip`，将压缩包中的文件解压到以下文件夹。主文件应为 `SnowBrush\SnowBrush.dll`，请保留 `Icons` 子目录。
 
 ```text
 %USERPROFILE%\AppData\LocalLow\Colossal Order\Cities Skylines II\Mods\SnowBrush
@@ -41,7 +41,7 @@ Paint snow in any season in Cities: Skylines II. Cover a hillside, leave a green
 
 ### Install
 
-Exit the game and extract the [Content ZIP](https://github.com/zilianli/SnowBrush/releases/download/v1.1.0/SnowBrush-1.1.0-Content.zip) to the folder shown above. Keep the `Icons` directory next to `SnowBrush.dll`. Enable only one copy of the mod. Back up your city before upgrading or removing it.
+Subscribe on [Paradox Mods](https://mods.paradoxplaza.com/mods/174342/Windows) and add the mod to your active playset. For a manual install, exit the game and extract the [Content ZIP](https://github.com/zilianli/SnowBrush/releases/download/v1.1.0/SnowBrush-1.1.0-Content.zip) to the folder shown above. Keep the `Icons` directory next to `SnowBrush.dll`. Enable only one copy of the mod. Back up your city before upgrading or removing it.
 
 ### Paint and erase
 
