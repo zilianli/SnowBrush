@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- Cross section of the ground, with the light falling from the right. -->
+  <path fill="#593719" d="M9 25 28 19 55 29V36L35 46 9 33Z"/>
+  <path fill="#9D662F" d="M35 36 55 29V36L35 46Z"/>
+
+  <!-- The snow rolls over the two exposed edges of the soil. -->
+  <path fill="#83B9DA" d="M9 23.5 35 34.5V40L31.2 38.2C29 37 28 39 25 36L21 33.5C19 32 17.5 33 15 31L9 27.5Z"/>
+  <path fill="#B3DEF1" d="M34.8 34.5 55 28V31L51 33C48 36.5 47 33.7 44.5 35.5L35 40Z"/>
+  <path fill="#DEF3FF" d="M9 23.5 24 17.5Q27.5 15.8 31.5 17.6L55 28 35 37.5C31 35.5 28 37 24 33Q20 31 17 30.5L9 25.7Z"/>
+  <path fill="#FAFEFF" d="M9 23.5 23 17.8Q27.5 15 33 18L55 28 49 30.9C44 30 42 33.5 39 33Q34 32.2 29 34L26 33Q22 29 17 28.5Z"/>
+
+  <path fill="#D5F0FF" d="M36 19.4 50 25.8Q47 25 43 26Q47 23 36 19.4Z M9 23.5 22 18.2Q17 20.5 16 23.5Q13 22.5 9 23.5Z"/>
+
+  <!-- Six branches pressed into the powder, foreshortened with the top plane. -->
+  <path fill="none" stroke="#6FB8DD" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"
+        d="M32 20.5V32.5 M21.6 23.5 42.4 29.5 M21.6 29.5 42.4 23.5
+           M28.7 21.5 32 23.1 35.3 21.5 M28.7 31.5 32 29.9 35.3 31.5
+           M25.5 22.6 26 24.8 22.5 25.2 M38.5 22.6 38 24.8 41.5 25.2
+           M25.5 30.4 26 28.2 22.5 27.8 M38.5 30.4 38 28.2 41.5 27.8"/>
+</svg>

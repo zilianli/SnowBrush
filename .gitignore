@@ -1,0 +1,26 @@
+# Generated builds, local validation results and IDE data
+[Bb]in/
+[Oo]bj/
+/Library/
+/dist/
+/.vs/
+/.idea/
+*.user
+*.suo
+*.log
+*.tmp
+*.pdb
+*.zip
+*.cok
+*.cok.cid
+
+# Local drafts and private playtest notes
+/docs/Review-1.1.md
+/docs/cover-prompt.md
+/Properties/Thumbnail.png
+/Properties/*.local.*
+.env
+.env.*
+*.key
+*.pfx
+*.pem

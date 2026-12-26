@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Publish>
+  <ModId Value="174342" />
+  <DisplayName Value="Snow Brush | 雪地笔刷" />
+  <ShortDescription Value="Paint snow on terrain, yards, trees and roofs in any season. 在任意季节为地面、院落、树木和屋顶绘制积雪。" />
+  <LongDescription>**Snow Brush**
+
+Open the terrain tools under Landscaping and choose the snow-covered tile marked with a blue snowflake. You can move it to Surfaces in Options. Use the regular brush shape, size, strength and rotation controls.
+
+- Hold left click to build up snow, even while paused. Drag slowly for smooth coverage. Right-click to erase.
+- Right-clicking bare ground also masks future snowfall by default. Turn off natural snow removal to erase only painted snow. Repaint to reduce an existing mask or use Clear All Painted Snow to reset the layer.
+- Lot coverage includes compatible ground surfaces. Road coverage is optional and off by default.
+
+Snow Brush changes the appearance of snow. Weather, terrain height, road conditions and snow removal services keep using the city simulation. Roof coverage depends on the object's position and material. Some assets may show partial coverage. Disabling lot coverage can shift edges slightly.
+
+**Saves**
+
+The brush layer is saved with each city. The mod reads earlier brush data versions 1 to 3. Keep a separate save before upgrading or removing the mod. To retain your work, avoid saving over your only copy while the mod is disabled.
+
+**雪地笔刷**
+
+在景观菜单的地形工具中选择带蓝色雪花的覆雪地块图标，也可在设置里把它移至表面栏。使用原版笔刷选择形状、大小、强度和旋转角度。
+
+- 按住左键堆积雪层，暂停时也能涂。缓慢拖动能让雪带更均匀。右键先擦掉手绘雪。
+- 默认情况下，对裸地右键也会留下遮罩，隐藏今后的降雪。只想擦手绘雪时，关闭「允许右键隐藏自然积雪」。左键重涂可减弱已有遮罩，设置中的清除按钮可重置本城全部笔刷图层。
+- 开启地皮覆盖后可选道路覆盖，默认不覆盖道路。
+
+雪层只改变外观。天气、地形高度、路况和除雪服务仍由游戏模拟。屋顶按物件位置和材质显示，个别资产可能覆盖不全。关闭地皮覆盖后，边缘可能略有偏移。
+
+雪层随城市保存，兼容 v1 至 v3 笔刷数据。升级或停用前建议另存副本。要保留涂雪结果，请勿在停用模组后覆盖唯一存档。</LongDescription>
+  <Thumbnail Value="Properties/Thumbnail.jpg" />
+  <ModVersion Value="1.1.0" />
+  <GameVersion Value="1.7.*" />
+  <Tag Value="Code Mod" />
+  <ChangeLog>Render-only snow on objects, on-demand textures, partial brush uploads, more consistent erasing and legacy save support.
+建筑积雪改为仅作用于渲染，纹理按需分配，局部刷新笔触，修复擦除行为并保留旧版雪层读取。</ChangeLog>
+  <Disclosure>AI assisted with code review, implementation, testing, the toolbar icon, translations and release text. The mod author supplied the cover image. No generative service is used at runtime.</Disclosure>
+  <ExternalLink Type="github" Url="https://github.com/zilianli/SnowBrush" />
+</Publish>

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <NuGetAudit>false</NuGetAudit>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Systems/SnowBrushMath.cs;../Systems/SnowBrushSerialization.cs;../Systems/SnowBrushJobs.cs" />
+    <Reference Include="Unity.Mathematics" HintPath="$(CSII_MANAGEDPATH)\Unity.Mathematics.dll" />
+    <Reference Include="Colossal.AssetPipeline.Native" HintPath="$(CSII_MANAGEDPATH)\Colossal.AssetPipeline.Native.dll" />
+  </ItemGroup>
+</Project>
