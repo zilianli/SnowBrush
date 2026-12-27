@@ -61,6 +61,8 @@ Console.WriteLine("Brush, mask and weather checks passed.");
 using var city = new SnowBrushSystem();
 city.MapChecks(Check);
 Console.WriteLine("Tile, rotation, decal patch and compositing checks passed.");
+SnowBrushSystem.BindingChecks(Check);
+Console.WriteLine("Snow map binding checks passed.");
 using var saved = new Block();
 city.Serialize(saved);
 Check(saved.Length == 5, "empty block");

@@ -33,11 +33,11 @@ The brush layer is saved with each city. The mod reads earlier brush data versio
 
 AI assisted with code review, implementation, testing, the toolbar icon, translations and release text. The mod author supplied the cover image. No generative service is used at runtime.</LongDescription>
   <Thumbnail Value="Properties/Thumbnail.jpg" />
-  <ModVersion Value="1.1.0" />
+  <ModVersion Value="1.1.1" />
   <GameVersion Value="1.7.*" />
   <Tag Value="Code Mod" />
-  <ChangeLog>Render-only snow on objects, on-demand textures, partial brush uploads, more consistent erasing and legacy save support.
-建筑积雪改为仅作用于渲染，纹理按需分配，局部刷新笔触，修复擦除行为并保留旧版雪层读取。</ChangeLog>
+  <ChangeLog>1.1.1 • Fixed painted snow on trees flickering while the simulation runs. Saves and settings are unchanged.
+1.1.1 • 修复模拟运行时树木上的手绘雪闪烁。存档格式和设置不变。</ChangeLog>
   <Disclosure>AI assisted with code review, implementation, testing, the toolbar icon, translations and release text. The mod author supplied the cover image. No generative service is used at runtime.</Disclosure>
   <ExternalLink Type="github" Url="https://github.com/zilianli/SnowBrush" />
 </Publish>

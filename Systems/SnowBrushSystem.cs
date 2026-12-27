@@ -56,6 +56,7 @@ namespace SnowBrush.Systems
             base.OnCreate();
             m_SnowSystem = World.GetOrCreateSystemManaged<SnowSystem>();
             m_TerrainSystem = World.GetOrCreateSystemManaged<TerrainSystem>();
+            RenderPipelineManager.beginContextRendering += RebindBeforeRendering;
             RenderPipelineManager.beginContextRendering += RenderSnowDecal;
         }
 
@@ -70,6 +71,7 @@ namespace SnowBrush.Systems
         [Preserve]
         protected override void OnDestroy()
         {
+            RenderPipelineManager.beginContextRendering -= RebindBeforeRendering;
             RenderPipelineManager.beginContextRendering -= RenderSnowDecal;
             ResetBuffers();
             base.OnDestroy();
@@ -161,7 +163,7 @@ namespace SnowBrush.Systems
                 m_Dirty = 0;
             }
 
-            if (m_GlobalTexture != null) Shader.SetGlobalTexture(s_SnowMapId, m_GlobalTexture);
+            BindGlobalSnowMap();
             if (m_TerrainTexture != null)
             {
                 var surface = TerrainSurface.GetValidSurface();
@@ -185,17 +187,6 @@ namespace SnowBrush.Systems
             texture = null;
         }
 
-        // TerrainRenderSystem binds its own map on every PreCulling pass before this system.
-        // Stop overriding the terrain when the layer is released. Its shader treats _SnowMap
-        // as a runtime uniform, so reading it back as a material property logs a Unity error.
-        // Only the global binding needs an explicit restore while simulation is paused.
-        private void RestoreGlobalSnowMap()
-        {
-            if (m_GlobalTexture != null && Shader.GetGlobalTexture(s_SnowMapId) == m_GlobalTexture)
-                Shader.SetGlobalTexture(s_SnowMapId, m_SnowSystem?.SnowDepth);
-        }
-
-        private static readonly int s_SnowMapId = Shader.PropertyToID("_SnowMap");
         private NativeArray<SnowSystem.ushort2> m_VanillaSnowCache;
         private Texture2D m_TerrainTexture;
         private Texture2D m_GlobalTexture;

@@ -1,4 +1,4 @@
-# Snow Brush 1.1.0 · 打包和发布
+# Snow Brush 1.1.1 · 打包和发布
 
 社区作品为 [Snow Brush | 雪地笔刷](https://mods.paradoxplaza.com/mods/174342/Windows)，Mod ID 为 `174342`。源码及手动安装包位于 [GitHub](https://github.com/zilianli/SnowBrush)。
 

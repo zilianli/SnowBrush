@@ -5,7 +5,7 @@ using Unity.Mathematics;
 using UnityEngine;
 
 namespace Game.Prefabs { public struct BrushCell { public float m_Opacity; } }
-namespace Game.Simulation { public static class SnowSystem { public struct ushort2 { public ushort x, y; } } }
+namespace Game.Simulation { public class SnowSystem { public Texture SnowDepth; public struct ushort2 { public ushort x, y; } } }
 namespace UnityEngine { public readonly record struct Color32(byte r, byte g, byte b, byte a); }
 
 namespace SnowBrush.Systems

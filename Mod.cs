@@ -27,7 +27,7 @@ namespace SnowBrush
 
         public void OnLoad(UpdateSystem updateSystem)
         {
-            Log.Info("OnLoad 1.1.0");
+            Log.Info("OnLoad 1.1.1");
 
             if (GameManager.instance.modManager.TryGetExecutableAsset(this, out var asset))
             {

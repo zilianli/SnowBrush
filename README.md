@@ -6,9 +6,9 @@
 
 Paint snow in any season in Cities: Skylines II. Cover a hillside, leave a green clearing in a forest or dust a row of rooftops. Weather, traffic, snow removal and terrain height stay under the control of the game simulation.
 
-**1.1.0 · Cities: Skylines II 1.7.x · Tested on Windows 1.7.0f1**
+**1.1.1 · Cities: Skylines II 1.7.x · Tested on Windows 1.7.0f1**
 
-[Paradox Mods 订阅 / Subscribe](https://mods.paradoxplaza.com/mods/174342/Windows) · [手动安装 / Download ZIP](https://github.com/zilianli/SnowBrush/releases/download/v1.1.0/SnowBrush-1.1.0-Content.zip) · [English guide](#english) · [反馈 / Issues](https://github.com/zilianli/SnowBrush/issues)
+[Paradox Mods 订阅 / Subscribe](https://mods.paradoxplaza.com/mods/174342/Windows) · [手动安装 / Download ZIP](https://github.com/zilianli/SnowBrush/releases/latest) · [English guide](#english) · [反馈 / Issues](https://github.com/zilianli/SnowBrush/issues)
 
 <br clear="right" />
 
@@ -41,7 +41,7 @@ Paint snow in any season in Cities: Skylines II. Cover a hillside, leave a green
 
 ### Install
 
-Subscribe on [Paradox Mods](https://mods.paradoxplaza.com/mods/174342/Windows) and add the mod to your active playset. For a manual install, exit the game and extract the [Content ZIP](https://github.com/zilianli/SnowBrush/releases/download/v1.1.0/SnowBrush-1.1.0-Content.zip) to the folder shown above. Keep the `Icons` directory next to `SnowBrush.dll`. Enable only one copy of the mod. Back up your city before upgrading or removing it.
+Subscribe on [Paradox Mods](https://mods.paradoxplaza.com/mods/174342/Windows) and add the mod to your active playset. For a manual install, exit the game and extract the [Content ZIP](https://github.com/zilianli/SnowBrush/releases/latest) to the folder shown above. Keep the `Icons` directory next to `SnowBrush.dll`. Enable only one copy of the mod. Back up your city before upgrading or removing it.
 
 ### Paint and erase
 
@@ -51,7 +51,7 @@ Subscribe on [Paradox Mods](https://mods.paradoxplaza.com/mods/174342/Windows) a
 - **Clear All Painted Snow** permanently removes all brush snow and masks from the current city after confirmation.
 - Lot coverage starts on. Road and driveway coverage starts off and requires lot coverage. Large roofs may change all at once. Some materials show partial coverage or slight offsets.
 
-The brush layer is saved with each city. Version 1.1.0 reads formats v1 through v3 and writes v3. To keep your work, avoid saving over your only copy with the mod disabled.
+The brush layer is saved with each city. Version 1.1.1 reads formats v1 through v3 and writes v3. To keep your work, avoid saving over your only copy with the mod disabled.
 
 ## 构建和测试 · Build and test
 
