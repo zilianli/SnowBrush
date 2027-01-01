@@ -5,6 +5,11 @@ namespace SnowBrush.Systems
     // Pure calculations shared by the Burst jobs and the offline regression tests.
     internal static class SnowBrushMath
     {
+        // A mask cannot change a dry snow map. A non-decal brush still needs
+        // the terrain path to display its paint, even in summer.
+        public static bool NeedsTerrain(bool paint, bool mask, bool useDecal, bool naturalSnow) =>
+            (paint && !useDecal) || (mask && naturalSnow);
+
         public static bool ValidBrush(int2 size, int length, float strength, float diameter, float angle, float2 position)
         {
             return size.x > 0 && size.y > 0 && size.x <= length / size.y &&

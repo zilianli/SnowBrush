@@ -7,7 +7,7 @@
     <NuGetAudit>false</NuGetAudit>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../Systems/SnowBrushBinding.cs;../Systems/SnowBrushMath.cs;../Systems/SnowBrushSerialization.cs;../Systems/SnowBrushJobs.cs" />
+    <Compile Include="../Systems/SnowBrushPatches.cs;../Systems/SnowBrushBinding.cs;../Systems/SnowBrushMath.cs;../Systems/SnowBrushSerialization.cs;../Systems/SnowBrushJobs.cs" />
     <Reference Include="Unity.Mathematics" HintPath="$(CSII_MANAGEDPATH)\Unity.Mathematics.dll" />
     <Reference Include="Colossal.AssetPipeline.Native" HintPath="$(CSII_MANAGEDPATH)\Colossal.AssetPipeline.Native.dll" />
   </ItemGroup>

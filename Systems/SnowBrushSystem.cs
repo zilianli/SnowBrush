@@ -41,6 +41,7 @@ namespace SnowBrush.Systems
         private int m_Dirty;
         private float m_NextUploadTime;
 
+        internal bool HasPaint => (m_Layers & Paint) != 0;
         internal bool HasEdits => m_Layers != 0;
         internal NativeArray<ushort> PaintedSnow => m_PaintedSnow;
         internal NativeArray<byte> EraseMask => m_EraseMask;
@@ -100,8 +101,8 @@ namespace SnowBrush.Systems
             ReleaseDecal();
             m_DirtyMin = kTexSize;
             m_DirtyMax = -1;
-            DestroyTexture(ref m_TerrainPatch);
-            DestroyTexture(ref m_TerrainTexture);
+            ReleaseTerrain();
+            m_NaturalSnow = false;
             DestroyTexture(ref m_GlobalTexture);
             // Request() owns its data. An old request cannot write into the next city's cache.
             m_ReadbackPending = m_HasWeather = m_WarnedReadback = false;
@@ -132,6 +133,17 @@ namespace SnowBrush.Systems
             if (!ValidArea(m_TerrainSystem.playableOffset, m_TerrainSystem.playableArea)) return;
 
             float now = UnityEngine.Time.realtimeSinceStartup;
+            // RenderTexture contents can be lost when changing display mode.
+            if (m_DecalTexture is RenderTexture decal && !decal.IsCreated())
+            {
+                ReleaseDecal();
+                m_Dirty |= SettingsChanged | Paint;
+            }
+            if (m_TerrainTexture is RenderTexture terrain && !terrain.IsCreated())
+            {
+                ReleaseTerrain();
+                m_Dirty |= SettingsChanged;
+            }
             UpdateWeather(now);
             if (m_Dirty != 0 && now >= m_NextUploadTime)
             {
@@ -149,22 +161,15 @@ namespace SnowBrush.Systems
                     ReleaseDecal();
                 }
 
-                // Preserve the game's original high quality terrain sampling when decals alone suffice.
-                bool needTerrain = (m_Layers & Erase) != 0 || (!useDecal && (m_Layers & Paint) != 0);
-                if (!needTerrain && m_TerrainTexture != null)
-                {
-                    DestroyTexture(ref m_TerrainTexture);
-                    DestroyTexture(ref m_TerrainPatch);
-                }
-                if (m_HasWeather)
-                    CompositeSnowMaps(useDecal, needTerrain);
+                if (m_HasWeather) CompositeSnowMaps(useDecal);
                 m_DirtyMin = kTexSize;
                 m_DirtyMax = -1;
                 m_Dirty = 0;
             }
 
+            DrainPatches();
             BindGlobalSnowMap();
-            if (m_TerrainTexture != null)
+            if (m_TerrainTexture != null && m_TerrainUninitialized == 0)
             {
                 var surface = TerrainSurface.GetValidSurface();
                 if (surface != null && surface.material != null)
@@ -181,14 +186,14 @@ namespace SnowBrush.Systems
             };
         }
 
-        private static void DestroyTexture(ref Texture2D texture)
+        private static void DestroyTexture<T>(ref T texture) where T : Texture
         {
             if (texture != null) UnityEngine.Object.Destroy(texture);
             texture = null;
         }
 
         private NativeArray<SnowSystem.ushort2> m_VanillaSnowCache;
-        private Texture2D m_TerrainTexture;
+        private Texture m_TerrainTexture;
         private Texture2D m_GlobalTexture;
         private AsyncGPUReadbackRequest m_ReadbackRequest;
         private bool m_ReadbackPending;
@@ -214,6 +219,7 @@ namespace SnowBrush.Systems
                                 m_VanillaSnowCache.GetUnsafeReadOnlyPtr(), data.Length * UnsafeUtility.SizeOf<SnowSystem.ushort2>()) != 0)
                         {
                             data.CopyTo(m_VanillaSnowCache);
+                            m_NaturalSnow = ContainsNaturalSnow(data);
                             if (!m_HasWeather) Mod.Log.Info("Vanilla snow map ready (1024x1024).");
                             m_HasWeather = true;
                             m_Dirty |= Weather;
@@ -230,6 +236,11 @@ namespace SnowBrush.Systems
 
             if (now < m_NextReadbackTime || (m_HasWeather && m_LastSnowVersion == m_SnowSystem.LastSystemVersion))
                 return;
+            // Do not add GPU transfers immediately after a long render frame
+            // (e.g. a lighting transition). Never starve weather on slower GPUs.
+            if (m_HasWeather && UnityEngine.Time.unscaledDeltaTime > 0.0167f &&
+                now - m_NextReadbackTime < 0.25f)
+                return;
             m_NextReadbackTime = now + 0.75f;
             var source = m_SnowSystem.SnowDepth;
             if (source == null || !source.IsCreated()) return;
@@ -242,6 +253,14 @@ namespace SnowBrush.Systems
             m_LastSnowVersion = m_SnowSystem.LastSystemVersion;
             m_ReadbackRequest = AsyncGPUReadback.Request(source, 0);
             m_ReadbackPending = true;
+        }
+
+        private static unsafe bool ContainsNaturalSnow(NativeArray<SnowSystem.ushort2> data)
+        {
+            var pixels = (SnowSystem.ushort2*)data.GetUnsafeReadOnlyPtr();
+            for (int i = 0; i < data.Length; i++)
+                if (pixels[i].x != 0) return true;
+            return false;
         }
 
         private void WarnReadback()

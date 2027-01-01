@@ -1,4 +1,4 @@
-# Snow Brush 1.1.1 · 打包和发布
+# Snow Brush 1.1.3 · 打包和发布
 
 社区作品为 [Snow Brush | 雪地笔刷](https://mods.paradoxplaza.com/mods/174342/Windows)，Mod ID 为 `174342`。源码及手动安装包位于 [GitHub](https://github.com/zilianli/SnowBrush)。
 
@@ -6,7 +6,7 @@
 | --- | --- |
 | `SnowBrush/` | 游戏运行目录。主 DLL、三个原生库和 `Icons/SnowBrush.svg`。 |
 | `docs/Listing.txt` | 网页发布用的中英文文案、更新说明与 AI 使用说明。 |
-| `Properties/Thumbnail.jpg` | 作者提供的 1280 × 1280 封面原图。 |
+| `Properties/Thumbnail.jpg` | 1254 × 1254 中英双语封面，基于作者原图增加中文标题「雪地笔刷」。 |
 | `Properties/PublishConfiguration.xml` | 官方发布工具配置，含社区作品 ID、版本、GitHub 链接和披露文本。 |
 
 ## 维护者发布

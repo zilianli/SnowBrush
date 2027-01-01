@@ -31,13 +31,18 @@ The brush layer is saved with each city. The mod reads earlier brush data versio
 
 **AI disclosure / AI 使用说明**
 
-AI assisted with code review, implementation, testing, the toolbar icon, translations and release text. The mod author supplied the cover image. No generative service is used at runtime.</LongDescription>
+AI assisted with code review, implementation, testing, the toolbar icon, translations and release text. The mod author supplied the original cover. AI helped add the Chinese title to the artwork. No generative service is used at runtime.</LongDescription>
   <Thumbnail Value="Properties/Thumbnail.jpg" />
-  <ModVersion Value="1.1.1" />
+  <ModVersion Value="1.1.3" />
   <GameVersion Value="1.7.*" />
   <Tag Value="Code Mod" />
-  <ChangeLog>1.1.1 • Fixed painted snow on trees flickering while the simulation runs. Saves and settings are unchanged.
+  <ChangeLog>1.1.3 • Stream large snow textures in patches and skip inactive erase work. Existing snow layers and settings are preserved.
+1.1.3 • 分块更新大面积积雪，跳过无效的擦除合成。保留原有积雪图层和设置。
+
+1.1.2 • Process visible objects in parallel to improve frame rates in painted cities, especially with higher tree detail. Snow coverage, saves and settings are unchanged.
+1.1.2 • 并行处理可见物件的积雪，改善有笔触的城市在高植被细节下的帧率。保留原有积雪效果、存档格式和设置。
+1.1.1 • Fixed painted snow on trees flickering while the simulation runs. Saves and settings are unchanged.
 1.1.1 • 修复模拟运行时树木上的手绘雪闪烁。存档格式和设置不变。</ChangeLog>
-  <Disclosure>AI assisted with code review, implementation, testing, the toolbar icon, translations and release text. The mod author supplied the cover image. No generative service is used at runtime.</Disclosure>
+  <Disclosure>AI assisted with code review, implementation, testing, the toolbar icon, translations and release text. The mod author supplied the original cover. AI helped add the Chinese title to the artwork. No generative service is used at runtime.</Disclosure>
   <ExternalLink Type="github" Url="https://github.com/zilianli/SnowBrush" />
 </Publish>

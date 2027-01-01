@@ -29,12 +29,21 @@ namespace SnowBrush.Systems
         private TerrainSystem m_Terrain;
         private NativeHashSet<Entity> m_Previous;
         private NativeHashSet<Entity> m_Current;
+        private NativeList<Entity> m_Touched;
         private bool m_WasActive;
+        private EntityQuery m_SurfaceQuery;
+        private NativeArray<byte> m_AnySnow;
 
         [Preserve]
         protected override void OnCreate()
         {
             base.OnCreate();
+            m_SurfaceQuery = GetEntityQuery(new EntityQueryDesc
+            {
+                All = new[] { ComponentType.ReadOnly<Surface>() },
+                Options = EntityQueryOptions.IncludeDisabledEntities | EntityQueryOptions.IncludePrefab |
+                          EntityQueryOptions.IgnoreComponentEnabledState
+            });
             m_Brush = World.GetOrCreateSystemManaged<SnowBrushSystem>();
             m_PreCulling = World.GetOrCreateSystemManaged<PreCullingSystem>();
             m_Batches = World.GetOrCreateSystemManaged<BatchManagerSystem>();
@@ -48,6 +57,7 @@ namespace SnowBrush.Systems
             Dependency.Complete();
             if (m_Previous.IsCreated) m_Previous.Clear();
             if (m_Current.IsCreated) m_Current.Clear();
+            if (m_Touched.IsCreated) m_Touched.Clear();
             m_WasActive = false;
         }
 
@@ -57,6 +67,8 @@ namespace SnowBrush.Systems
             Dependency.Complete();
             if (m_Previous.IsCreated) m_Previous.Dispose();
             if (m_Current.IsCreated) m_Current.Dispose();
+            if (m_Touched.IsCreated) m_Touched.Dispose();
+            if (m_AnySnow.IsCreated) m_AnySnow.Dispose();
             base.OnDestroy();
         }
 
@@ -126,7 +138,50 @@ namespace SnowBrush.Systems
         }
 
         [BurstCompile]
-        private struct OverlayJob : IJob
+        private struct PrepareJob : IJob
+        {
+            [ReadOnly] public NativeList<PreCullingData> Visible;
+            public NativeList<Entity> Touched;
+            public NativeArray<byte> AnySnow;
+            public bool Painted;
+
+            public void Execute()
+            {
+                AnySnow[0] = (byte)(Painted ? 1 : 0);
+                Touched.Clear();
+                // Culling is asynchronous. Reserve at most one entry per item after
+                // its length is known, without synchronizing on the main thread.
+                if (Touched.Capacity < Visible.Length)
+                    Touched.Capacity = math.ceilpow2(Visible.Length);
+            }
+        }
+
+        // Surface snow can persist independently of the terrain map. Scan the
+        // compact components, including owners, before a mask-only overlay.
+        // Schedule serially: one flag, no atomics, no main-thread wait.
+        [BurstCompile]
+        private struct FindSnowJob : IJobChunk
+        {
+            [ReadOnly] public ComponentTypeHandle<Surface> Surfaces;
+            public NativeArray<byte> AnySnow;
+
+            public void Execute(in ArchetypeChunk chunk, int unfilteredChunkIndex,
+                bool useEnabledMask, in Unity.Burst.Intrinsics.v128 chunkEnabledMask)
+            {
+                if (AnySnow[0] != 0) return;
+                var data = chunk.GetNativeArray(ref Surfaces);
+                for (int i = 0; i < data.Length; i++)
+                {
+                    var s = data[i];
+                    if ((s.m_SnowAmount | s.m_AccumulatedSnow) == 0) continue;
+                    AnySnow[0] = 1;
+                    break;
+                }
+            }
+        }
+
+        [BurstCompile]
+        private struct OverlayJob : IJobParallelForDefer
         {
             private const int kTexSize = SnowBrushSystem.kTexSize;
             public SurfaceWriter Writer;
@@ -136,33 +191,29 @@ namespace SnowBrush.Systems
             [ReadOnly] public NativeArray<ushort> m_PaintedSnow;
             [ReadOnly] public NativeArray<byte> m_EraseMask;
             [ReadOnly] public NativeArray<byte> Tiles;
-            [ReadOnly] public NativeHashSet<Entity> Previous;
-            public NativeHashSet<Entity> Current;
+            [ReadOnly] public NativeArray<byte> AnySnow;
+            public bool Painted;
+            public NativeList<Entity>.ParallelWriter Touched;
             public float2 Offset;
             public float2 InverseSize;
 
-            public void Execute()
+            public void Execute(int index)
             {
-                Current.Clear();
+                if (AnySnow[0] == 0) return;
                 const PreCullingFlags required = PreCullingFlags.Object | PreCullingFlags.NearCamera | PreCullingFlags.SurfaceState;
                 const PreCullingFlags excluded = PreCullingFlags.Deleted | PreCullingFlags.Temp | PreCullingFlags.InterpolatedTransform;
-                for (int i = 0; i < Visible.Length; i++)
-                {
-                    var item = Visible[i];
-                    if ((item.m_Flags & (required | excluded)) != required) continue;
-                    Entity e = item.m_Entity;
-                    if (!Transforms.TryGetComponent(e, out var transform) || Writer.Deleted.HasComponent(e)) continue;
-                    float2 pos = transform.m_Position.xz;
-                    if (!math.all(math.isfinite(pos))) continue;
-                    float snow = SamplePaintedSnow01(pos, Offset, InverseSize, out byte mask);
-                    if (snow <= 0.012f && mask == 0) continue;
-                    if (!Writer.Weather(e, out Entity source, out float4 weather) || Vehicles.HasComponent(source)) continue;
-                    float4 result = SnowBrushMath.ObjectWetness(weather, snow, mask);
-                    if (math.any(result != weather) && Writer.Write(e, result)) Current.Add(e);
-                }
-                // Restore only previously overridden render instances, using current weather.
-                foreach (Entity e in Previous)
-                    if (!Current.Contains(e)) Writer.Restore(e);
+                var item = Visible[index];
+                if ((item.m_Flags & (required | excluded)) != required) return;
+                Entity e = item.m_Entity;
+                if (!Transforms.TryGetComponent(e, out var transform)) return;
+                float2 pos = transform.m_Position.xz;
+                if (!math.all(math.isfinite(pos))) return;
+                float snow = SamplePaintedSnow01(pos, Offset, InverseSize, out byte mask);
+                if (snow <= 0.012f && mask == 0) return;
+                if (Writer.Deleted.HasComponent(e) ||
+                    !Writer.Weather(e, out Entity source, out float4 weather) || Vehicles.HasComponent(source)) return;
+                float4 result = SnowBrushMath.ObjectWetness(weather, snow, mask);
+                if (math.any(result != weather) && Writer.Write(e, result)) Touched.AddNoResize(e);
             }
 
             private float SamplePaintedSnow01(float2 worldXZ, float2 areaOffset, float2 invAreaSize, out byte eraseMask)
@@ -175,6 +226,8 @@ namespace SnowBrush.Systems
                 }
 
                 int2 cell = (int2)(uv * kTexSize);
+                eraseMask = m_EraseMask[cell.x + cell.y * kTexSize];
+                if (!Painted) return 0f;
                 int tile = (cell.x >> 6) + (cell.y >> 6) * 64;
                 if (Tiles[tile] == 0 && (cell.x & 63) != 0 && (cell.x & 63) != 63 &&
                     (cell.y & 63) != 0 && (cell.y & 63) != 63)
@@ -197,10 +250,24 @@ namespace SnowBrush.Systems
                 float s11 = m_PaintedSnow[x1 + y1 * kTexSize];
                 float snow = math.lerp(math.lerp(s00, s10, tx), math.lerp(s01, s11, tx), ty) * (1f / 65535f);
 
-                int px = math.clamp((int)math.floor(uv.x * kTexSize), 0, kTexSize - 1);
-                int py = math.clamp((int)math.floor(uv.y * kTexSize), 0, kTexSize - 1);
-                eraseMask = m_EraseMask[px + py * kTexSize];
                 return snow;
+            }
+        }
+
+        [BurstCompile]
+        private struct FinishJob : IJob
+        {
+            public SurfaceWriter Writer;
+            [ReadOnly] public NativeList<Entity> Touched;
+            [ReadOnly] public NativeHashSet<Entity> Previous;
+            public NativeHashSet<Entity> Current;
+
+            public void Execute()
+            {
+                Current.Clear();
+                for (int i = 0; i < Touched.Length; i++) Current.Add(Touched[i]);
+                foreach (Entity e in Previous)
+                    if (!Current.Contains(e)) Writer.Restore(e);
             }
         }
 
@@ -214,6 +281,8 @@ namespace SnowBrush.Systems
             {
                 m_Previous = new NativeHashSet<Entity>(128, Allocator.Persistent);
                 m_Current = new NativeHashSet<Entity>(128, Allocator.Persistent);
+                m_Touched = new NativeList<Entity>(128, Allocator.Persistent);
+                m_AnySnow = new NativeArray<byte>(1, Allocator.Persistent);
             }
 
             var groups = m_Batches.GetNativeBatchGroups(true, out var groupsReady);
@@ -229,16 +298,30 @@ namespace SnowBrush.Systems
             if (active)
             {
                 var visible = m_PreCulling.GetCullingData(true, out var cullingReady);
-                Dependency = new OverlayJob
+                bool painted = m_Brush.HasPaint;
+                var prepared = new PrepareJob { Visible = visible, Touched = m_Touched, AnySnow = m_AnySnow, Painted = painted }
+                    .Schedule(JobHandle.CombineDependencies(Dependency, cullingReady));
+                if (!painted && writer.SnowVisual)
                 {
-                    Writer = writer, Visible = visible, Transforms = GetComponentLookup<Transform>(true),
+                    prepared = new FindSnowJob
+                    {
+                        Surfaces = GetComponentTypeHandle<Surface>(true), AnySnow = m_AnySnow
+                    }.Schedule(m_SurfaceQuery, prepared);
+                }
+                var overlay = new OverlayJob
+                {
+                    Writer = writer, AnySnow = m_AnySnow, Painted = painted, Visible = visible, Transforms = GetComponentLookup<Transform>(true),
                     Vehicles = GetComponentLookup<Vehicle>(true), m_PaintedSnow = m_Brush.PaintedSnow,
                     m_EraseMask = m_Brush.EraseMask, Tiles = m_Brush.ActiveTiles,
                     Offset = m_Terrain.playableOffset, InverseSize = 1f / m_Terrain.playableArea,
-                    Previous = m_Previous, Current = m_Current
-                }.Schedule(JobHandle.CombineDependencies(input, cullingReady));
-                m_PreCulling.AddCullingDataReader(Dependency);
-                m_Brush.AddObjectReader(Dependency);
+                    Touched = m_Touched.AsParallelWriter()
+                }.Schedule(visible, 64, JobHandle.CombineDependencies(input, prepared));
+                m_PreCulling.AddCullingDataReader(overlay);
+                m_Brush.AddObjectReader(overlay);
+                Dependency = new FinishJob
+                {
+                    Writer = writer, Touched = m_Touched, Previous = m_Previous, Current = m_Current
+                }.Schedule(overlay);
                 (m_Previous, m_Current) = (m_Current, m_Previous);
             }
             else

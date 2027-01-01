@@ -20,6 +20,34 @@ void Check(bool pass, string description)
     if (!pass) throw new InvalidOperationException(description);
     count++;
 }
+for (int flags = 0; flags < 16; ++flags)
+{
+    bool paint = (flags & 1) != 0, mask = (flags & 2) != 0;
+    bool decal = (flags & 4) != 0, natural = (flags & 8) != 0;
+    ushort depth = (ushort)(natural ? 1024 : 0);
+    bool affectsPaint = paint && !decal && Composite(depth, 65535, 0) != depth;
+    bool affectsMask = mask && Composite(depth, 0, 255) != depth;
+    Check(NeedsTerrain(paint, mask, decal, natural) == (affectsPaint || affectsMask), "terrain visibility");
+}
+var patches = new SnowBrushPatches();
+patches.Mark(255,256);
+Check(patches.Count == 4, "cross patch boundary");
+patches.Mark(0,4095);
+var seen = new HashSet<int2>();
+for(int i = 0; i < 256; i++)
+{
+    int2 p = patches.Next();
+    Check(seen.Add(p) && math.all(p >= 0 & p < 4096) && math.all(p % 256 == 0), "no starvation");
+    patches.Mark(0,4095);
+    Check(patches.Count == 256, "bounded updates");
+}
+patches.Clear();
+patches.Mark(4096,-1);
+Check(patches.Count == 0, "reset and empty bounds");
+patches.Mark(4095,4095,64);
+Check(patches.Count == 1 && math.all(patches.Next() == 3840), "clamped outer corner");
+patches.Mark(240,240,64);
+Check(patches.Count == 4, "terrain warp margin");
 int2 size = new int2(128, 128);
 Check(ValidBrush(size, 16384, 1, 1, 0, 0), "valid shape");
 Check(!ValidBrush(size, 16383, 1, 1, 0, 0), "short brush buffer");

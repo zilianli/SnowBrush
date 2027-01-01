@@ -88,7 +88,8 @@ namespace SnowBrush.Systems
 
     public partial class SnowBrushSystem : IDisposable
     {
-        private const int kTexSize = 4096, kPixelCount = 4096 * 4096, Paint = 1, Erase = 2,
+        public const int kTexSize = 4096;
+        private const int kPixelCount = 4096 * 4096, Paint = 1, Erase = 2,
             AllDirty = 15, kTileCount = 4096, kTileGridSize = 64;
         private int m_Layers, m_Dirty;
         public bool Dirty => m_Dirty != 0;

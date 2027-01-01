@@ -6,7 +6,7 @@
 
 Paint snow in any season in Cities: Skylines II. Cover a hillside, leave a green clearing in a forest or dust a row of rooftops. Weather, traffic, snow removal and terrain height stay under the control of the game simulation.
 
-**1.1.1 · Cities: Skylines II 1.7.x · Tested on Windows 1.7.0f1**
+**1.1.3 · Cities: Skylines II 1.7.x · Tested on Windows 1.7.0f1**
 
 [Paradox Mods 订阅 / Subscribe](https://mods.paradoxplaza.com/mods/174342/Windows) · [手动安装 / Download ZIP](https://github.com/zilianli/SnowBrush/releases/latest) · [English guide](#english) · [反馈 / Issues](https://github.com/zilianli/SnowBrush/issues)
 
@@ -51,7 +51,7 @@ Subscribe on [Paradox Mods](https://mods.paradoxplaza.com/mods/174342/Windows) a
 - **Clear All Painted Snow** permanently removes all brush snow and masks from the current city after confirmation.
 - Lot coverage starts on. Road and driveway coverage starts off and requires lot coverage. Large roofs may change all at once. Some materials show partial coverage or slight offsets.
 
-The brush layer is saved with each city. Version 1.1.1 reads formats v1 through v3 and writes v3. To keep your work, avoid saving over your only copy with the mod disabled.
+The brush layer is saved with each city. Version 1.1.3 reads formats v1 through v3 and writes v3. To keep your work, avoid saving over your only copy with the mod disabled.
 
 ## 构建和测试 · Build and test
 
@@ -66,4 +66,4 @@ dotnet run --project .\Tests\Regression.csproj -c Release
 
 [打包说明 · Packaging](docs/Upload.md) · [发布记录 · Releases](https://github.com/zilianli/SnowBrush/releases)
 
-AI assisted with code review, implementation, testing, the toolbar icon, translations and release text. The mod author supplied the cover image. No generative service is used at runtime.
+AI assisted with code review, implementation, testing, the toolbar icon, translations and release text. The mod author supplied the original cover. AI helped add the Chinese title to the artwork. No generative service is used at runtime.

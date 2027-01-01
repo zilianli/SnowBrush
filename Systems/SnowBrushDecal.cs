@@ -13,18 +13,20 @@ namespace SnowBrush.Systems
     public partial class SnowBrushSystem
     {
         private static readonly int s_DecalLayerMaskId = Shader.PropertyToID("colossal_DecalLayerMask");
-        private Texture2D m_DecalTexture;
+        private Texture m_DecalTexture;
+        private readonly SnowBrushPatches m_DecalQueue = new SnowBrushPatches();
         private Texture2D m_FlatNormalTex;
         private Texture2D m_SnowMaskTex;
         private Material m_DecalMaterial;
         private Mesh m_DecalBoxMesh;
         private bool m_DecalInitAttempted;
         private int m_LastDecalLayerMaskInt = -1;
-        private const int PatchSize = 256;
+        private const int PatchSize = SnowBrushPatches.Size;
         private Texture2D m_DecalPatch;
 
         private void ReleaseDecal()
         {
+            m_DecalQueue.Clear();
             DestroyTexture(ref m_DecalTexture);
             DestroyTexture(ref m_DecalPatch);
             DestroyTexture(ref m_FlatNormalTex);
@@ -38,30 +40,40 @@ namespace SnowBrush.Systems
 
         private void UploadDecal()
         {
-            bool partial = (SystemInfo.copyTextureSupport & CopyTextureSupport.Basic) != 0;
-            if (m_DecalTexture == null || !partial)
+            bool first = m_DecalTexture == null;
+            if (first)
             {
-                // First paint, loading a save, or hardware with no region-copy support.
-                if (m_DecalTexture == null)
-                    m_DecalTexture = CreateTexture(kTexSize, GraphicsFormat.R8G8B8A8_SRGB, "SnowBrush_LotDecalSnowMap_4K");
-                FillDecal(m_DecalTexture, int2.zero, partial);
+                m_DecalTexture = CreateMap(GraphicsFormat.R8G8B8A8_SRGB, "SnowBrush_LotDecalSnowMap_4K");
                 m_DecalMaterial.SetTexture("_BaseColorMap", m_DecalTexture);
             }
-            else
+            if (m_DecalTexture is Texture2D cpu)
             {
-                if (m_DecalPatch == null)
-                    m_DecalPatch = CreateTexture(PatchSize, GraphicsFormat.R8G8B8A8_SRGB, "SnowBrush_DecalPatch");
-                int2 first = m_DirtyMin / PatchSize * PatchSize;
-                for (int y = first.y; y <= m_DirtyMax.y; y += PatchSize)
-                for (int x = first.x; x <= m_DirtyMax.x; x += PatchSize)
+                FillDecal(cpu, int2.zero);
+                return;
+            }
+            if (first)
+            {
+                // The rest of the target is transparent, including empty saves.
+                for (int i = 0; i < kTileCount; i++)
                 {
-                    FillDecal(m_DecalPatch, new int2(x, y), false);
-                    Graphics.CopyTexture(m_DecalPatch, 0, 0, 0, 0, PatchSize, PatchSize, m_DecalTexture, 0, 0, x, y);
+                    if ((m_ActiveTiles[i] & Paint) == 0) continue;
+                    int2 p = new int2(i % kTileGridSize, i / kTileGridSize) * TileSize;
+                    m_DecalQueue.Mark(p, p);
                 }
             }
+            else m_DecalQueue.Mark(m_DirtyMin, m_DirtyMax);
         }
 
-        private void FillDecal(Texture2D texture, int2 offset, bool discardCpuCopy)
+        private void UploadDecalPatch()
+        {
+            if (m_DecalPatch == null)
+                m_DecalPatch = CreateTexture(PatchSize, GraphicsFormat.R8G8B8A8_SRGB, "SnowBrush_DecalPatch");
+            int2 p = m_DecalQueue.Next();
+            FillDecal(m_DecalPatch, p);
+            Graphics.CopyTexture(m_DecalPatch, 0, 0, 0, 0, PatchSize, PatchSize, m_DecalTexture, 0, 0, p.x, p.y);
+        }
+
+        private void FillDecal(Texture2D texture, int2 offset)
         {
             int size = texture.width;
             new CompositeDecalSnowMapJob
@@ -69,7 +81,7 @@ namespace SnowBrush.Systems
                 m_PaintedSnow = m_PaintedSnow, m_ActiveTiles = m_ActiveTiles,
                 m_Offset = offset, m_Size = size, m_Output = texture.GetRawTextureData<Color32>()
             }.Schedule(size * size, 4096).Complete();
-            texture.Apply(false, discardCpuCopy);
+            texture.Apply(false, false);
         }
 
         private void EnsureDecalResources()
